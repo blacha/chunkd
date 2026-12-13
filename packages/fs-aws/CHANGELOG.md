@@ -25,6 +25,13 @@
   * dependencies
     * @chunkd/source-aws bumped from 11.0.2 to 11.0.3
 
+## [11.6.5](https://github.com/blacha/chunkd/compare/fs-aws-v11.6.4...fs-aws-v11.6.5) (2026-12-13)
+
+
+### Bug Fixes
+
+* **fs-aws:** build file info without spreading as it drops the non-enumerable $response ([#1749](https://github.com/blacha/chunkd/issues/1749)) ([d04feec](https://github.com/blacha/chunkd/commit/d04feec8668758f74fccde6b9731257123ea0451))
+
 ## [11.6.4](https://github.com/blacha/chunkd/compare/fs-aws-v11.6.3...fs-aws-v11.6.4) (2026-11-15)
 
 
