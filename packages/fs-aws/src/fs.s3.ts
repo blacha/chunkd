@@ -1,7 +1,13 @@
 import type { Readable } from 'node:stream';
 import { PassThrough } from 'node:stream';
 
-import type { _Object, HeadObjectOutput, ListObjectsV2CommandOutput, S3Client } from '@aws-sdk/client-s3';
+import type {
+  _Object,
+  GetObjectOutput,
+  HeadObjectOutput,
+  ListObjectsV2CommandOutput,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { Options } from '@aws-sdk/lib-storage';
 import { Upload } from '@aws-sdk/lib-storage';
@@ -36,6 +42,12 @@ const OneMegaByte = 1024 * 1204;
 
 function getRequestPayer(req?: 'requester' | 'public'): 'requester' | undefined {
   return req === 'requester' ? 'requester' : undefined;
+}
+
+function parseFileInfo<T extends GetObjectOutput | HeadObjectOutput>(res: T, url: URL): FileInfo<T> {
+  const info = parseMetadata(res) as FileInfo<T>;
+  info.url = url;
+  return info;
 }
 
 export class FsAwsS3 implements FileSystem {
@@ -175,7 +187,7 @@ export class FsAwsS3 implements FileSystem {
       );
 
       const ret = Buffer.from(await new Response(res.Body as BodyInit).arrayBuffer());
-      return annotate.read(ret, { ...parseMetadata(res), url: loc });
+      return annotate.read(ret, parseFileInfo(res, loc));
     } catch (e) {
       const ce = toFsError(e, `Failed to read: "${loc.href}"`, loc, 'read', this);
       if (this.credentials != null && ce.code === 403) {
@@ -300,7 +312,7 @@ export class FsAwsS3 implements FileSystem {
         }),
       )
       .then((r) => {
-        annotate.readStream(pt, { ...parseMetadata(r), url: loc });
+        annotate.readStream(pt, parseFileInfo(r, loc));
 
         if (r.Body) (r.Body as Readable).pipe(pt);
         else pt.end();
@@ -319,7 +331,7 @@ export class FsAwsS3 implements FileSystem {
         }),
       );
 
-      return { ...parseMetadata(res), url: loc };
+      return parseFileInfo(res, loc);
     } catch (e) {
       if (isRecord(e) && e.code === 'NotFound') return null;
 
