@@ -6,7 +6,7 @@ import { ContentRange, SourceError } from '@chunkd/source';
 export function parseMetadata(res: GetObjectOutput | HeadObjectOutput): SourceMetadata {
   const metadata: SourceMetadata = {};
   if ('ContentRange' in res && res.ContentRange) metadata.size = ContentRange.parseSize(res.ContentRange);
-  else if (res.ContentLength) metadata.size = res.ContentLength;
+  else if (res.ContentLength != null) metadata.size = res.ContentLength;
 
   if (res.ETag) metadata.eTag = res.ETag;
   if (res.ContentType) metadata.contentType = res.ContentType;
